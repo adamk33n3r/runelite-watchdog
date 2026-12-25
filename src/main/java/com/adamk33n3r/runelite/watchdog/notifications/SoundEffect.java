@@ -37,6 +37,10 @@ public class SoundEffect extends AudioNotification {
     protected void fireImpl(String[] triggerValues) {
         this.clientThread.invokeLater(() -> {
             var userVolume = this.client.getPreferences().getSoundEffectVolume();
+            if (userVolume == SoundEffectVolume.MUTED && this.watchdogConfig.soundEffectRespectGameMute()) {
+                return;
+            }
+
             this.client.getPreferences().setSoundEffectVolume(Util.scale(this.gain, 0, 10, SoundEffectVolume.MUTED, SoundEffectVolume.HIGH));
             this.client.playSoundEffect(this.soundID, 0);
             this.client.getPreferences().setSoundEffectVolume(userVolume);
