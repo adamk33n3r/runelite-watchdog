@@ -486,7 +486,7 @@ public interface WatchdogConfig extends Config {
     @ConfigItem(
         keyName = SOUND_EFFECT_RESPECT_GAME_MUTE,
         name = "Respect Game Mute",
-        description = "Do not play sound effect notifications while the in-game sound effects are muted",
+        description = "Do not play sound effect notifications while the in-game sound effect or master volume is muted",
         section = soundEffectSection
     )
     default boolean soundEffectRespectGameMute() { return false; }

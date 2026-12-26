@@ -3,6 +3,7 @@ package com.adamk33n3r.runelite.watchdog;
 import com.adamk33n3r.runelite.watchdog.notifications.SoundEffect;
 import net.runelite.api.Preferences;
 import net.runelite.api.SoundEffectVolume;
+import net.runelite.api.gameval.VarPlayerID;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -24,6 +25,7 @@ import static org.mockito.Mockito.when;
 public class SoundEffectTest extends TestBase {
     private static final int SOUND_ID = 168;
     private static final int GAME_VOLUME = 50;
+    private static final int MASTER_VOLUME = 50;
 
     @Mock
     Preferences preferences;
@@ -34,6 +36,7 @@ public class SoundEffectTest extends TestBase {
     @Before
     public void setUp() {
         when(this.client.getPreferences()).thenReturn(this.preferences);
+        when(this.client.getVarpValue(VarPlayerID.OPTION_MASTER_VOLUME)).thenReturn(MASTER_VOLUME);
         doAnswer(invocation -> {
             invocation.<Runnable>getArgument(0).run();
             return null;
@@ -70,6 +73,28 @@ public class SoundEffectTest extends TestBase {
         this.soundEffect.fireForced(new String[0]);
 
         this.verifyPlayedAtAlertVolumeThenRestored(GAME_VOLUME);
+    }
+
+    @Test
+    public void plays_at_alert_volume_when_master_volume_is_muted_by_default() {
+        when(this.client.getVarpValue(VarPlayerID.OPTION_MASTER_VOLUME)).thenReturn(0);
+        when(this.preferences.getSoundEffectVolume()).thenReturn(GAME_VOLUME);
+
+        this.soundEffect.fireForced(new String[0]);
+
+        this.verifyPlayedAtAlertVolumeThenRestored(GAME_VOLUME);
+    }
+
+    @Test
+    public void does_not_play_when_respecting_game_mute_and_master_volume_is_muted() {
+        when(this.watchdogConfig.soundEffectRespectGameMute()).thenReturn(true);
+        when(this.client.getVarpValue(VarPlayerID.OPTION_MASTER_VOLUME)).thenReturn(0);
+        when(this.preferences.getSoundEffectVolume()).thenReturn(GAME_VOLUME);
+
+        this.soundEffect.fireForced(new String[0]);
+
+        verify(this.client, never()).playSoundEffect(anyInt(), anyInt());
+        verify(this.preferences, never()).setSoundEffectVolume(anyInt());
     }
 
     // Saved notifications are created by Gson, which skips the config constructor, and then get their members injected
