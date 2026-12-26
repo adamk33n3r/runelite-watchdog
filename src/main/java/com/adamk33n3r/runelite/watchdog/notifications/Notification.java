@@ -29,6 +29,7 @@ public abstract class Notification implements INotification {
     @Inject
     protected transient AlertManager alertManager;
 
+    @Inject
     protected transient WatchdogConfig watchdogConfig;
 
     @Getter @Setter

@@ -68,6 +68,7 @@ public interface WatchdogConfig extends Config {
     // Sound Effect
     String DEFAULT_SOUND_EFFECT_ID = "defaultSoundEffectID";
     String DEFAULT_SOUND_EFFECT_VOLUME = "defaultSoundEffectVolume";
+    String SOUND_EFFECT_RESPECT_GAME_MUTE = "soundEffectRespectGameMute";
 
     // TTS
     String DEFAULT_TTS_VOLUME = "defaultTTSVolume";
@@ -481,6 +482,14 @@ public interface WatchdogConfig extends Config {
     )
     @Range(min = 0, max = 10)
     default int defaultSoundEffectVolume() { return 8; }
+
+    @ConfigItem(
+        keyName = SOUND_EFFECT_RESPECT_GAME_MUTE,
+        name = "Respect Game Mute",
+        description = "Do not play sound effect notifications while the in-game sound effect or master volume is muted",
+        section = soundEffectSection
+    )
+    default boolean soundEffectRespectGameMute() { return false; }
     //endregion
 
     //region TTS
